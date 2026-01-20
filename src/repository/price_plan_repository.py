@@ -32,5 +32,13 @@ class PricePlanRepository:
         rows = await database.fetch_all(price_plans.select())
         return [PricePlan(r["plan_id"], r["supplier"], r["unit_rate"]) for r in rows]
 
+    async def get_by_id(self, id: str) -> PricePlan | None:
+        row = await database.fetch_one(
+            price_plans.select().where(price_plans.c.id == id)
+        )
+
+        if row is not None:
+            return PricePlan(row["plan_id"], row["supplier"], row["unit_rate"])
+        return None
 
 price_plan_repository = PricePlanRepository()

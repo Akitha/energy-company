@@ -37,4 +37,22 @@ class SmartMeterRepository:
         query = smart_meters.select().where(smart_meters.c.smart_meter_id == smart_meter_id)
         return await database.fetch_one(query)
 
+
+    async def exists(self, smart_meter_id: str) -> bool:
+        row = await database.fetch_one(
+            smart_meters.select().where(
+                smart_meters.c.smart_meter_id == smart_meter_id
+            )
+        )
+        return row is not None
+    
+    async def store_meter(self, smart_meter_id: str, price_plan_id: int) -> None:
+        print(f"Storing smart meter {smart_meter_id} with price plan {price_plan_id}")
+        await database.execute(
+            smart_meters.insert().prefix_with("IGNORE").values(
+                smart_meter_id=smart_meter_id,
+                price_plan_id=price_plan_id,
+            )
+        )
+
 smart_meter_repository = SmartMeterRepository()

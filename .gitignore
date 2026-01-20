@@ -3,3 +3,9 @@ venv/
 .venv/
 env/
 .virtualenv/
+
+# Python cache
+__pycache__/
+
+# Environment variables
+.env

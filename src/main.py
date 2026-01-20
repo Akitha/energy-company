@@ -41,6 +41,13 @@ def create_app() -> FastAPI:
             content=content, status_code=HTTPStatus.UNPROCESSABLE_ENTITY
         )
 
+    # @app.exception_handler(SmartMeterNotFoundError)
+    # async def handle_meter_not_found(_, exc):
+    #     return JSONResponse(
+    #         status_code=404,
+    #         content={"message": str(exc), "data": None}
+    #     )
+
     return app
 
 

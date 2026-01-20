@@ -21,6 +21,6 @@ class ElectricityReadingService:
         )
 
     async def retrieve_readings_for(
-        self, smart_meter_id: str
+        self, smart_meter_id: str, from_timestamp: int | None = None, to_timestamp: int | None = None
     ) -> List[ElectricityReading]:
-        return await self.electricity_reading_repository.find(smart_meter_id)
+        return await self.electricity_reading_repository.find(smart_meter_id, from_timestamp, to_timestamp)

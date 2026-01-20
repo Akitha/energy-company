@@ -35,7 +35,9 @@ class ElectricityReadingRepository:
         await database.execute_many(electricity_readings.insert(), values)
         return readings
 
-    async def find(self, smart_meter_id: str) -> List[ElectricityReading]:
+    async def find(
+        self, smart_meter_id: str, from_timestamp: int | None = None, to_timestamp: int | None = None
+    ) -> List[ElectricityReading]:
         # ✅ Look up numeric ID first
         meter_row = await smart_meter_repository.get_meter_by_identifier(smart_meter_id)
         if meter_row is None:
@@ -43,14 +45,13 @@ class ElectricityReadingRepository:
         meter_id = meter_row["id"]
 
         # Retrieve readings
-        query = electricity_readings.select().where(
-            electricity_readings.c.smart_meter_id == meter_id
-        )
+        query = electricity_readings.select().where(electricity_readings.c.smart_meter_id == meter_id)
+        if from_timestamp is not None:
+            query = query.where(electricity_readings.c.time >= from_timestamp)
+        if to_timestamp is not None:
+            query = query.where(electricity_readings.c.time <= to_timestamp)
         rows = await database.fetch_all(query)
-        return [
-            ElectricityReading({"time": row["time"], "reading": row["reading"]})
-            for row in rows
-        ]
+        return [ElectricityReading({"time": row["time"], "reading": row["reading"]}) for row in rows]
 
 
 # Singleton instance
